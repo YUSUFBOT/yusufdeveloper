@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yusuf Developer – Jasa Pembuatan Website</title>
+  <meta name="description" content="Jasa pembuatan website toko online, company profile, dan portofolio dengan desain modern dan responsive.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="loader" id="loader"><div class="loader-in">
+    <div class="l-word"><b>Yusuf</b></div><div class="l-word"><b>Developer</b></div>
+    <i class="l-bar"><u></u></i>
+  </div></div>
+  <div class="progress" id="progress"></div>
+  <div class="aurora"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="glow" id="glow"></div>
+
+  <header class="nav" id="nav">
+    <a href="#home" class="logo">Yusuf<span>Developer</span></a>
+    <nav class="menu" id="menu">
+      <a href="#layanan">Layanan</a>
+      <a href="#harga">Harga</a>
+      <a href="#kontak" class="btn btn-sm">Hubungi saya</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Buka menu"><i></i><i></i></button>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="hero-text">
+        <h1>Website yang bikin bisnismu terlihat <em>profesional</em>.</h1>
+        <p class="typing">Saya bikin <b id="typed"></b><i class="caret"></i></p>
+        <p>Saya Yusuf, web developer yang membuat toko online, company profile, dan landing page dengan desain bersih, cepat, dan nyaman dibuka di semua perangkat.</p>
+        <div class="cta">
+          <a href="#kontak" class="btn">Mulai proyek</a>
+          <a href="#layanan" class="btn btn-ghost">Lihat layanan</a>
+        </div>
+        <ul class="stats">
+          <li><b data-count="40">0</b><span>Website selesai</span></li>
+          <li><b data-count="30">0</b><span>Klien puas</span></li>
+          <li><b data-count="3">0</b><span>Tahun pengalaman</span></li>
+        </ul>
+      </div>
+      <div class="hero-photo">
+        <span class="chip c1">HTML</span><span class="chip c2">CSS</span><span class="chip c3">JS</span><span class="chip c4">UI/UX</span>
+        <div class="lanyard">
+          <div class="swing" id="swing">
+            <div class="strap"></div>
+            <div class="clip"></div>
+            <div class="id-card">
+              <i class="hole"></i>
+              <div class="id-photo">
+                <!-- Ganti file foto di folder img/foto-yusuf.jpg -->
+                <img src="img/foto-yusuf.jpg" alt="Foto Yusuf" draggable="false" onerror="var l=['img/foto-yusuf.jpeg','img/foto-yusuf.png','img/foto-yusuf.webp','img/foto-yusuf.jpg.jpg','img/foto-yusuf.JPG'],i=+(this.dataset.i||0);if(i<l.length){this.dataset.i=i+1;this.src=l[i]}else{this.replaceWith(Object.assign(document.createElement('div'),{className:'photo-fallback',textContent:'Y'}))}">
+              </div>
+              <div class="id-name">Yusuf</div>
+              <div class="id-role">Web Developer</div>
+              <div class="id-row"><span>ID YD-2026</span><span class="status"><i></i>Terima proyek</span></div>
+              <div class="barcode"></div>
+              <i class="shine"></i>
+            </div>
+          </div>
+        </div>
+        <p class="hint">Coba tarik kartunya</p>
+      </div>
+    </section>
+
+
+    <div class="marquee" aria-hidden="true"><div class="track">
+      <span>Toko Online</span><span>Company Profile</span><span>Landing Page</span><span>UI Design</span><span>Responsive</span><span>Cepat &amp; Aman</span>
+      <span>Toko Online</span><span>Company Profile</span><span>Landing Page</span><span>UI Design</span><span>Responsive</span><span>Cepat &amp; Aman</span>
+    </div></div>
+
+    <!-- LAYANAN -->
+    <section class="section" id="layanan">
+      <h2 class="split">Website untuk berbagai kebutuhan</h2>
+      <p class="lead scrub">Dibuat dari nol sesuai kebutuhanmu, bukan template pasaran. Jenis yang kamu cari tidak ada di daftar? Tetap bisa dibuat.</p>
+      <div class="grid types">
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/></svg>
+          <h3>Usaha &amp; toko online</h3>
+          <p>Katalog produk, keranjang, dan pesan lewat WhatsApp.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/></svg>
+          <h3>Sekolah &amp; kampus</h3>
+          <p>Profil sekolah, info pendaftaran, berita, dan galeri kegiatan.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M4 21V5l8-2v18M12 9l8 2v10M8 8h1M8 12h1M8 16h1M16 15h1M16 18h1"/></svg>
+          <h3>Perusahaan</h3>
+          <p>Company profile yang menampilkan layanan, tim, dan proyek.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M16 20v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3 3 0 100-6 3 3 0 000 6M20 20v-1a3 3 0 00-2-2.8M16 5.2a3 3 0 010 5.6"/></svg>
+          <h3>Organisasi &amp; komunitas</h3>
+          <p>Wadah informasi anggota, kegiatan, dan donasi.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M7 3v8M4 3v4a3 3 0 006 0V3M7 11v10M17 21V3c-2.5 1.5-4 4-4 8h4"/></svg>
+          <h3>Restoran &amp; kuliner</h3>
+          <p>Menu, lokasi, dan tombol pesan langsung.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8M4 21a8 8 0 0116 0"/></svg>
+          <h3>Pribadi &amp; freelancer</h3>
+          <p>Portofolio karya yang membuatmu mudah dihubungi klien.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>
+          <h3>Acara &amp; undangan</h3>
+          <p>Undangan digital untuk pernikahan atau acara, lengkap dengan RSVP.</p>
+        </article>
+        <article class="card reveal">
+          <svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>
+          <h3>Landing page promo</h3>
+          <p>Satu halaman fokus untuk kampanye dan iklan.</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="bigtext" aria-hidden="true">
+      <div class="big-row outline" data-dir="1"><span>Desain Elegan</span><span>Website Cepat</span><span>Desain Elegan</span></div>
+      <div class="big-row fill" data-dir="-1"><span>Yusuf Developer</span><span>Yusuf Developer</span><span>Yusuf Developer</span></div>
+    </div>
+
+    <!-- HARGA -->
+    <section class="section" id="harga">
+      <h2 class="split">Harga fleksibel, sesuai kebutuhan</h2>
+      <p class="lead scrub">Tidak ada paket kaku. Kita ngobrol dulu, lalu harga disesuaikan dengan yang kamu butuhkan.</p>
+      <div class="price-box">
+        <article class="card featured reveal">
+          <h3>Mulai dari</h3>
+          <div class="price big">Rp 300RB – 1JT+</div>
+          <p>Cocok untuk landing page, profil usaha, atau website sederhana. Di atas Rp 1jt, harga menyesuaikan fitur dan jumlah halaman yang kamu mau.</p>
+          <a href="https://wa.me/6289629015724?text=Halo%20Yusuf%2C%20saya%20mau%20tanya%20harga%20website" class="btn" target="_blank" rel="noopener">Tanya harga</a>
+        </article>
+        <article class="card reveal">
+          <h3>Yang menentukan harga</h3>
+          <ul class="factors">
+            <li><b>Jumlah halaman</b><span>Satu halaman sampai website lengkap.</span></li>
+            <li><b>Fitur tambahan</b><span>Toko online, keranjang, panel admin, dan lainnya.</span></li>
+            <li><b>Tingkat desain</b><span>Desain custom dan animasi khusus.</span></li>
+            <li><b>Waktu pengerjaan</b><span>Butuh cepat? Bisa kita atur.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="section contact" id="kontak">
+      <div class="contact-box reveal">
+        <h2 class="split">Punya ide website? Ceritakan ke saya.</h2>
+        <p class="scrub">Konsultasi gratis. WhatsApp: <b>0896-2901-5724</b>. Biasanya saya balas dalam hitungan jam.</p>
+        <div class="cta center">
+          <a href="https://wa.me/6289629015724?text=Halo%20Yusuf%2C%20saya%20mau%20buat%20website" class="btn" target="_blank" rel="noopener">Chat WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">© <span id="year"></span> Yusuf Developer. Dibuat dengan HTML, CSS, dan JavaScript.</footer>
+
+  <a class="wa-float" href="https://wa.me/6289629015724?text=Halo%20Yusuf%2C%20saya%20mau%20buat%20website" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
+    <svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>
