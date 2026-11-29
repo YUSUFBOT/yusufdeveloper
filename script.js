@@ -283,18 +283,18 @@ if (cv && !RM) {
         p.x += p.vx; p.y += p.vy;
         if (p.x < 0 || p.x > innerWidth) p.vx *= -1;
         if (p.y < 0 || p.y > innerHeight) p.vy *= -1;
-        ctx.fillStyle = 'rgba(190,180,255,.55)';
+        ctx.fillStyle = 'rgba(255,225,170,.65)';
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
         for (let k = i + 1; k < P.length; k++) {
           const q = P[k], dx = p.x - q.x, dy = p.y - q.y, dist = dx * dx + dy * dy;
           if (dist < 14000) {
-            ctx.strokeStyle = `rgba(140,130,240,${(.16 * (1 - dist / 14000)).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(255,170,80,${(.2 * (1 - dist / 14000)).toFixed(3)})`;
             ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
           }
         }
         const ex = p.x - mouse.x, ey = p.y - mouse.y, md = ex * ex + ey * ey;
         if (md < 22000) {
-          ctx.strokeStyle = `rgba(92,196,220,${(.35 * (1 - md / 22000)).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255,200,90,${(.4 * (1 - md / 22000)).toFixed(3)})`;
           ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
       });
@@ -327,104 +327,157 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches && !RM) {
 // ===== PERCIKAN WARNA SAAT KLIK =====
 document.addEventListener('click', e => {
   if (RM) return;
-  const colors = ['#7f74ea', '#5cc4dc', '#d98cb9'];
-  for (let i = 0; i < 10; i++) {
+  const colors = ['#ff8a1f', '#ffd24a', '#ff3d7f', '#fff0b8'];
+  for (let i = 0; i < 12; i++) {
     const p = document.createElement('i');
-    const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.5, d = 40 + Math.random() * 55;
+    const a = (Math.PI * 2 * i) / 12 + Math.random() * 0.5, d = 40 + Math.random() * 55;
     p.className = 'spark';
-    p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;background:${colors[i % 3]}`;
+    p.style.cssText = `left:${e.clientX}px;top:${e.clientY}px;--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d).toFixed(1)}px;background:${colors[i % 4]}`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 750);
   }
 });
 
 
-// ===== SOUND ENGINE (suara dibuat langsung oleh browser, tanpa file mp3) =====
+// ===== SOUND ENGINE v2: hangat, premium, berefek reverb (dibuat langsung oleh browser) =====
 const audio = (() => {
-  const VOL = 0.85;                      // volume utama (0 - 1)
+  const VOL = 0.7; // volume utama (0 - 1)
   const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx, master, sfxBus, musicBus, echo, lp, noiseBuf, on = false, musicOn = false, voices = [], ci = 0, welcomed = false, pageReady = false;
+  let ctx, master, sfxBus, musicBus, verb, noiseBuf, lp, btn;
+  let on = false, musicOn = false, welcomed = false, pageReady = false, unlockBound = false, ci = 0;
+  const voices = [];
+
+  // Akor ambient: Cmaj9 - Am9 - Fmaj9 - G(add9)
   const chords = [
-    [65.41, 130.81, 196, 261.63, 329.63],   // C
-    [55, 110, 164.81, 220, 261.63],         // Am
-    [43.65, 87.31, 130.81, 174.61, 261.63], // F
-    [49, 98, 146.83, 196, 246.94]           // G
+    [130.81, 196.00, 329.63, 493.88, 587.33],
+    [110.00, 164.81, 261.63, 392.00, 493.88],
+    [87.31, 130.81, 220.00, 329.63, 392.00],
+    [98.00, 146.83, 246.94, 329.63, 440.00]
   ];
-  const pent = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  // Nada lonceng lembut yang cocok dengan tiap akor
+  const plucks = [
+    [523.25, 659.25, 783.99, 987.77, 1174.66],
+    [440.00, 523.25, 659.25, 783.99, 987.77],
+    [349.23, 440.00, 523.25, 659.25, 783.99],
+    [392.00, 493.88, 587.33, 659.25, 880.00]
+  ];
   const live = () => on && ctx && ctx.state === 'running';
 
+  // Reverb buatan (ruang besar yang lembut)
+  function makeIR(sec = 3.4) {
+    const len = Math.floor(ctx.sampleRate * sec), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c); let v = 0;
+      for (let i = 0; i < len; i++) {
+        v += ((Math.random() * 2 - 1) - v) * 0.3;
+        d[i] = v * Math.pow(1 - i / len, 2.8);
+      }
+    }
+    return ir;
+  }
+
   function init() {
-    if (ctx || !AC) return !!ctx;
+    if (ctx) return true;
+    if (!AC) return false;
     ctx = new AC();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.3;
+    master.connect(comp); comp.connect(ctx.destination);
     sfxBus = ctx.createGain(); sfxBus.connect(master);
-    musicBus = ctx.createGain(); musicBus.gain.value = 0.8; musicBus.connect(master);
-    echo = ctx.createDelay(1); echo.delayTime.value = 0.36;
-    const fb = ctx.createGain(); fb.gain.value = 0.38;
-    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2200;
-    echo.connect(dlp); dlp.connect(fb); fb.connect(echo); dlp.connect(musicBus);
+    musicBus = ctx.createGain(); musicBus.gain.value = 0.55; musicBus.connect(master);
+    verb = ctx.createConvolver(); verb.buffer = makeIR();
+    const vg = ctx.createGain(); vg.gain.value = 0.85; verb.connect(vg); vg.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
 
-  function tone(f, o = {}) {
+  // Nada "lonceng kaca" (sintesis FM): jernih, mahal, tidak norak
+  function bell(f, o = {}) {
     if (!live()) return;
-    const t = ctx.currentTime, dur = o.dur || 0.15;
-    const osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.type = o.type || 'sine';
-    osc.frequency.setValueAtTime(f, t);
-    if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, f * o.slide), t + dur);
+    const t = ctx.currentTime + (o.delay || 0), dur = o.dur || 1.2, vol = o.vol || 0.06;
+    const car = ctx.createOscillator(), mod = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    car.type = 'sine'; car.frequency.value = f;
+    mod.type = 'sine'; mod.frequency.value = f * (o.ratio || 3.5);
+    mg.gain.setValueAtTime(f * (o.index || 1.2), t);
+    mg.gain.exponentialRampToValueAtTime(0.01, t + dur * 0.55);
+    mod.connect(mg); mg.connect(car.frequency);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(o.vol || 0.1, t + (o.attack || 0.004));
+    g.gain.linearRampToValueAtTime(vol, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    osc.connect(g); g.connect(o.bus || sfxBus);
-    if (o.send) g.connect(echo);
-    osc.start(t); osc.stop(t + dur + 0.05);
+    car.connect(g); g.connect(o.bus || sfxBus);
+    const s = ctx.createGain(); s.gain.value = o.send == null ? 0.45 : o.send;
+    g.connect(s); s.connect(verb);
+    car.start(t); mod.start(t);
+    car.stop(t + dur + 0.05); mod.stop(t + dur + 0.05);
   }
 
-  function whoosh(dur = 0.8, vol = 0.12, from = 300, to = 3000) {
+  // Desir udara lembut
+  function air(dur = 0.6, vol = 0.03, from = 500, to = 2600, Q = 1.2, delay = 0) {
     if (!live()) return;
-    const t = ctx.currentTime, src = ctx.createBufferSource();
+    const t = ctx.currentTime + delay, src = ctx.createBufferSource();
     src.buffer = noiseBuf; src.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = Q;
     bp.frequency.setValueAtTime(from, t); bp.frequency.exponentialRampToValueAtTime(to, t + dur);
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.45);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
     src.connect(bp); bp.connect(g); g.connect(sfxBus);
+    const s = ctx.createGain(); s.gain.value = 0.5; g.connect(s); s.connect(verb);
     src.start(t); src.stop(t + dur + 0.05);
   }
 
-  // musik ambient: pad lembut + lonceng acak, filter terbuka mengikuti scroll
+  // Musik latar: pad hangat + lonceng generatif pelan
   function startMusic() {
     if (musicOn) return; musicOn = true;
-    lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 650; lp.Q.value = 0.6; lp.connect(musicBus);
+    lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 0.5;
+    const padOut = ctx.createGain(); lp.connect(padOut); padOut.connect(musicBus);
+    const ps = ctx.createGain(); ps.gain.value = 0.55; padOut.connect(ps); ps.connect(verb);
     const lfo = ctx.createOscillator(), lg = ctx.createGain();
-    lfo.frequency.value = 0.07; lg.gain.value = 220; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    lfo.frequency.value = 0.06; lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
     chords[0].forEach(f => {
-      const pair = [-6, 6].map(det => {
+      const pair = [['triangle', -7], ['sine', 7]].map(([type, det]) => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'sine'; o.frequency.value = f; o.detune.value = det; g.gain.value = 0.016;
+        o.type = type; o.frequency.value = f; o.detune.value = det; g.gain.value = 0.022;
         o.connect(g); g.connect(lp); o.start(); return o;
       });
       voices.push(pair);
     });
     setInterval(() => {
       ci = (ci + 1) % chords.length;
-      voices.forEach((pair, i) => pair.forEach(o => o.frequency.setTargetAtTime(chords[ci][i], ctx.currentTime, 1.4)));
+      voices.forEach((pair, i) => pair.forEach(o => o.frequency.setTargetAtTime(chords[ci][i], ctx.currentTime, 1.3)));
+      if (live()) bell(chords[ci][0] * 2, { dur: 3.2, vol: 0.028, bus: musicBus, send: 0.6, ratio: 2, index: 0.4 });
     }, 8000);
     setInterval(() => {
-      if (!on || Math.random() > 0.7) return;
-      const f = pent[Math.floor(Math.random() * pent.length)];
-      tone(f, { dur: 2.6, vol: 0.035, attack: 0.01, bus: musicBus, send: true });
-      tone(f * 2, { dur: 1.6, vol: 0.011, attack: 0.01, bus: musicBus, send: true });
-    }, 2600);
+      if (!live() || Math.random() > 0.55) return;
+      const n = plucks[ci][Math.floor(Math.random() * plucks[ci].length)];
+      bell(n, { dur: 2.4, vol: 0.026, bus: musicBus, send: 0.75, ratio: 2, index: 0.6 });
+      if (Math.random() > 0.8) bell(n * 2, { dur: 1.6, vol: 0.01, bus: musicBus, send: 0.8, ratio: 2, index: 0.3, delay: 0.18 });
+    }, 520);
     addEventListener('scroll', () => {
       if (!on) return;
       const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
-      lp.frequency.setTargetAtTime(550 + p * 1500, ctx.currentTime, 0.4);
+      lp.frequency.setTargetAtTime(600 + p * 1600, ctx.currentTime, 0.4);
     }, { passive: true });
+  }
+
+  // Tombol suara kecil di pojok kiri bawah
+  const ICON_ON = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>';
+  function buildButton() {
+    btn = document.createElement('button');
+    btn.className = 'snd-toggle'; btn.setAttribute('aria-label', 'Nyalakan / matikan suara');
+    btn.innerHTML = ICON_ON;
+    btn.addEventListener('click', () => (on ? api.disable() : api.enable()));
+    document.body.appendChild(btn);
+  }
+  function paint() {
+    if (!btn) return;
+    btn.innerHTML = on ? ICON_ON : ICON_OFF;
+    btn.classList.toggle('off', !on);
   }
 
   const api = {
@@ -432,43 +485,58 @@ const audio = (() => {
     enable() {
       if (!init()) return;
       on = true;
-      master.gain.setTargetAtTime(VOL, ctx.currentTime, 0.08);
+      master.gain.setTargetAtTime(VOL, ctx.currentTime, 0.35);
       startMusic();
-      // Browser baru mengizinkan suara setelah interaksi pertama (klik / ketuk / tombol keyboard)
-      const evs = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'];
-      const unlock = () => ctx.resume().then(() => {
-        if (ctx.state !== 'running') return;
-        evs.forEach(ev => removeEventListener(ev, unlock));
-        api.welcome();
-      }).catch(() => {});
-      evs.forEach(ev => addEventListener(ev, unlock, { passive: true }));
-      ctx.resume().then(() => api.welcome()).catch(() => {}); // langsung jalan jika browser mengizinkan
+      if (!unlockBound) {
+        unlockBound = true;
+        // Browser mengizinkan suara setelah interaksi pertama (klik / ketuk / keyboard)
+        const evs = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'];
+        const unlock = () => ctx.resume().then(() => {
+          if (ctx.state !== 'running') return;
+          evs.forEach(ev => removeEventListener(ev, unlock));
+          api.welcome();
+        }).catch(() => {});
+        evs.forEach(ev => addEventListener(ev, unlock, { passive: true }));
+      }
+      ctx.resume().then(() => api.welcome()).catch(() => {});
+      paint();
     },
     disable() {
-      if (!ctx) return; on = false;
+      if (!ctx) return;
+      on = false;
       master.gain.setTargetAtTime(0, ctx.currentTime, 0.12);
       setTimeout(() => { if (!on) ctx.suspend(); }, 700);
+      paint();
     },
-    tone, whoosh,
-    suspend() { if (on) ctx.suspend(); },
-    resume() { if (on) ctx.resume(); },
+    tone: bell, whoosh: air,
+    suspend() { if (on && ctx) ctx.suspend(); },
+    resume() { if (on && ctx) ctx.resume(); },
     setReady() { pageReady = true; api.welcome(); },
     welcome() { if (welcomed || !pageReady || !live()) return; welcomed = true; sfx.enter(); }
   };
+
+  buildButton();
   return api;
 })();
 
 const sfx = {
-  click() { audio.tone(1046, { dur: 0.09, vol: 0.07, type: 'triangle' }); audio.tone(1568, { dur: 0.15, vol: 0.05, slide: 1.02 }); },
-  hover() { audio.tone(2200, { dur: 0.035, vol: 0.018 }); },
-  key()   { audio.tone(900 + Math.random() * 300, { dur: 0.03, vol: 0.014, type: 'square' }); },
-  reveal(){ audio.whoosh(0.55, 0.035, 500, 2600); },
-  clink() { audio.tone(2093, { dur: 0.5, vol: 0.05, type: 'triangle' }); audio.tone(3136, { dur: 0.35, vol: 0.025 }); },
-  swish() { audio.whoosh(0.35, 0.045, 300, 1400); },
+  click() {
+    audio.tone(1318.5, { dur: 0.35, vol: 0.045, ratio: 3, index: 0.8, send: 0.35 });
+    audio.tone(1975.5, { dur: 0.25, vol: 0.02, ratio: 2, index: 0.5, send: 0.3, delay: 0.03 });
+  },
+  hover() { audio.tone(2637, { dur: 0.18, vol: 0.011, ratio: 2, index: 0.4, send: 0.5 }); },
+  key() { audio.whoosh(0.03, 0.022, 1800, 2600, 4); },
+  reveal() { audio.whoosh(0.7, 0.022, 600, 2800, 0.9); },
+  clink() {
+    audio.tone(2093, { dur: 1.1, vol: 0.04, ratio: 3.5, index: 1.0, send: 0.6 });
+    audio.tone(3136, { dur: 0.8, vol: 0.02, ratio: 2, index: 0.5, send: 0.6, delay: 0.05 });
+  },
+  swish() { audio.whoosh(0.4, 0.03, 300, 1500, 1); },
   enter() {
-    audio.whoosh(1, 0.12, 200, 3200);
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
-      setTimeout(() => audio.tone(f, { dur: 0.9, vol: 0.06, attack: 0.01, send: true }), 350 + i * 110));
+    audio.whoosh(1.1, 0.05, 200, 3400, 0.8);
+    [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((f, i) =>
+      audio.tone(f, { dur: 2.4, vol: 0.05, ratio: 3.5, index: 1.0, send: 0.7, delay: 0.35 + i * 0.12 }));
+    audio.tone(1567.98, { dur: 3, vol: 0.02, ratio: 2, index: 0.5, send: 0.8, delay: 1.1 });
   }
 };
 
