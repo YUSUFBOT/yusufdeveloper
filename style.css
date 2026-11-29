@@ -439,3 +439,15 @@ body.ready .wa-float{animation:flow 6s ease infinite,pop .7s 1.6s cubic-bezier(.
 @keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
 
 @media(prefers-reduced-motion:reduce){.loader{display:none}body:not(.ready){overflow:auto}.wa-float{opacity:1;transform:none}.cur-dot,.cur-ring,#fx{display:none}}
+
+
+/* ===== DONASI ===== */
+.donate-box{display:flex;align-items:center;gap:28px;padding:clamp(26px,4vw,40px)}
+.donate-box svg{flex:none;width:60px;height:60px;padding:15px;margin:0;border-radius:18px;animation:flow 7s ease infinite,beat 1.8s ease-in-out infinite}
+.donate-text{flex:1}
+.donate-text h3{font-size:1.3rem;margin-bottom:6px}
+.donate-box .btn{flex:none}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+@media(max-width:680px){
+  .donate-box{flex-direction:column;text-align:center}
+}
